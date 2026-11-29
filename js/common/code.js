@@ -4,7 +4,14 @@
    One code per order, saved on the box as box.code = {code, reward, id, packs, text}.
      first  First order     1 free pack (our pick) with a first box of 4 packs or more. New customers only.
      sub    Subscription    2 free packs (our pick) with a first Soupscription box. New subscribers only.
-     box    Free FITO box   a free one-time box of 4 packs, AED 0, delivery included. No subscription. */
+     box    Free FITO box   a free one-time box of 4 packs, AED 0, delivery included. No subscription.
+     pct    25% off first order (update 57): 25% off a first order, up to AED 45 off, so AED 45 off any box of
+            4 packs or more. New customers only, not on prepaid plans. On a Soupscription it replaces the subscriber
+            saving (and the early subscriber's extra pack) on the first box only; later boxes are the usual price.
+            The sheet (update 60) works the same prices out itself. */
+const PCT_OFF=.25, PCT_CAP=45;
+/* Update 57: the AED off for a 25% code, on the packs and add-ons (not delivery). */
+const codeOff=(c,goods)=>c&&c.id==='pct'?round2(Math.min(goods*PCT_OFF,PCT_CAP)):0;
 
 /* Whether the code works with this box. Returns '' when it does, otherwise why not ('fit'). */
 function codeFits(c,b){
@@ -13,6 +20,7 @@ function codeFits(c,b){
   if(c.id==='first') return '';
   if(c.id==='sub') return b.mode==='sub'?'':'fit';
   if(c.id==='box'){ const tops=Object.values(b.tops||{}).reduce((a,n)=>a+n,0); return b.mode!=='sub'&&b.packs===4&&!tops?'':'fit'; }
+  if(c.id==='pct') return b.mode==='sub'&&planOf(b).boxes>0?'fit':'';   // update 57: not on prepaid plans
   return 'fit';
 }
 const codeOn=b=>!!(b&&b.code&&!codeFits(b.code,b));
@@ -28,6 +36,7 @@ function codeHint(c,b){
     if(tops) return "Crunch isn't part of the free box. Take it out to use your code.";
     return '';
   }
+  if(c.id==='pct'&&b.mode==='sub'&&planOf(b).boxes>0&&n>=MIN) return "Your 25% off works with Pay as you go or a one-time box, not a prepaid plan. Choose Pay as you go to use it.";
   if(c.id==='sub'){
     if(b.mode!=='sub') return 'Your 2 free packs come with a Soupscription. Choose Soupscription above to use your code.';
     if(n<MIN) return n?`Pick ${more(MIN-n)} to start your Soupscription.`:`Now pick at least ${MIN} packs for your Soupscription.`;
@@ -37,7 +46,7 @@ function codeHint(c,b){
 }
 /* What the code gives, in a few words, for the box summary and the cart. */
 function codeGift(c){
-  return c.id==='box'?'Free FITO box':c.id==='sub'?'2 free packs':'1 free pack';
+  return c.id==='box'?'Free FITO box':c.id==='sub'?'2 free packs':c.id==='pct'?'25% off':'1 free pack';
 }
 
 /* Short, friendly messages. The visitor can always book without the code. */
@@ -52,6 +61,7 @@ function codeMessage(why,c){
       : "This code is for a first FITO order, and we found an earlier order with your phone or email. You can still book without it.";
     case 'fit': return id==='sub' ? 'This code works with a Soupscription. Choose Soupscription to use it, or book without it.'
       : id==='box' ? 'This code is for a one-time box of 4 packs, without add-ons. Set your box to that to use it.'
+      : id==='pct' ? 'This code works on a box of 4 packs or more, one-time or Pay as you go (not prepaid plans).'
       : 'This code needs a box of 4 packs or more.';
     case 'dubai': return 'FitR codes are for deliveries in Dubai.';
     case 'once': return "FitR codes are one per person, and we found an earlier FitR order with your phone or email. You can still book without it.";

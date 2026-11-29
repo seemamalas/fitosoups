@@ -319,7 +319,9 @@ function render(){
   const pp=mode==='sub'?PLANS[plan]:PLANS.go, pre=pp.boxes>0;
   const preFull=round2(total*pp.boxes), preSave=round2(preFull*pp.extra), prePay=round2(preFull-preSave);
   // Update 54: a FitR code. Free packs leave the price as it is; a Free FITO box makes the total AED 0.
-  const cWhy=fitr?codeFits(fitr,{mode,packs:n,tops}):'none', cOn=!!fitr&&!cWhy, freeBox=cOn&&fitr.id==='box';
+  const cWhy=fitr?codeFits(fitr,{mode,plan,packs:n,tops}):'none', cOn=!!fitr&&!cWhy, freeBox=cOn&&fitr.id==='box';
+  // Update 57: 25% off a first order. This box is full price less the 25% (up to AED 45), instead of the subscriber saving.
+  const pctOn=cOn&&fitr.id==='pct', off=pctOn?codeOff(fitr,sub+topTotal):0, first=pctOn?round2(sub+topTotal-off+del):total;
   document.getElementById('capLine').textContent=n
     ?`${n} pack${n>1?'s':''} · ${n*CUBES} cubes · about ${n*SERV} bowls`+(topCount?` · ${topCount} add-on${topCount>1?'s':''}`:'')
     :'Nothing in it yet';
@@ -334,22 +336,22 @@ function render(){
       +tchosen.map(t=>`<li><span class="box-summary__mix-dot" style="background:var(--crouton)"></span>${t.label||t.name}<span class="box-summary__mix-count">${tops[t.id]}</span></li>`).join('');
   } else ml.hidden=true;
   document.getElementById('sSub').textContent=money(sub);
-  document.getElementById('sSaveRow').hidden=pct===0;
+  document.getElementById('sSaveRow').hidden=pct===0||pctOn;
   document.getElementById('sPct').textContent=pct?`(${Math.round(pct*100)}%)`:'';
   document.getElementById('sSave').textContent='−'+money(save);
   document.getElementById('sTopRow').hidden=topCount===0;
   document.getElementById('sTop').textContent=money(topTotal);
   document.getElementById('sDel').textContent=mode==='sub'?'Free':money(DELIVERY);
   // One big line: the 4-weekly price, or for a prepaid plan the one payment, with the price a box underneath.
-  document.getElementById('sTotal').textContent=money(freeBox?0:pre?prePay:total);
+  document.getElementById('sTotal').textContent=money(freeBox?0:pre?prePay:first);
   document.getElementById('sCodeRow').hidden=!cOn;
   if(cOn){
-    document.getElementById('sCodeLbl').textContent=freeBox?'Free FITO box (FitR)':'FitR code';
-    document.getElementById('sCode').textContent=freeBox?'−'+money(total):'+'+codeGift(fitr);
+    document.getElementById('sCodeLbl').textContent=freeBox?'Free FITO box (FitR)':pctOn?'FitR 25% off':'FitR code';
+    document.getElementById('sCode').textContent=freeBox?'−'+money(total):pctOn?'−'+money(off):'+'+codeGift(fitr);
   }
   renderCode(cWhy);
-  document.getElementById('sTotLbl').textContent=pre?'Up front':mode==='sub'?'Every 4 weeks':'Total';
-  document.getElementById('sPer').innerHTML=!n||freeBox?'':pre?`For ${pp.boxes} boxes, one every 4 weeks<br>${money(prePay/pp.boxes)} each instead of ${money(total)}`:money((sub-save)/(n*SERV))+' a bowl';
+  document.getElementById('sTotLbl').textContent=pre?'Up front':pctOn&&mode==='sub'?'First box':mode==='sub'?'Every 4 weeks':'Total';
+  document.getElementById('sPer').innerHTML=!n||freeBox?'':pctOn&&mode==='sub'?`Then ${money(total)} every 4 weeks`:pctOn?money((sub-off)/(n*SERV))+' a bowl':pre?`For ${pp.boxes} boxes, one every 4 weeks<br>${money(prePay/pp.boxes)} each instead of ${money(total)}`:money((sub-save)/(n*SERV))+' a bowl';
   const btn=document.getElementById('addBtn');
   if(n<MIN){btn.disabled=true;btn.textContent=n===0?'Add four packs to start':`Add ${MIN-n} more to continue`;}
   else if(slotsState==='loading'){btn.disabled=true;btn.textContent='Checking free times…';}
@@ -360,7 +362,7 @@ function render(){
   const dc=document.getElementById('dockCount'), ds2=document.getElementById('dockSub'), db=document.getElementById('dockBtn');
   if(dc){
     dc.textContent = n ? `${n} pack${n>1?'s':''}` : 'Your box is empty';
-    ds2.textContent = n===0 ? 'Minimum 4 packs' : n<MIN ? `Add ${MIN-n} more to continue` : freeBox ? 'Free FITO box, nothing to pay' : pre ? `${money(prePay)} for ${pp.boxes} boxes` : `${money(total)} · about ${n*SERV} bowls`;
+    ds2.textContent = n===0 ? 'Minimum 4 packs' : n<MIN ? `Add ${MIN-n} more to continue` : freeBox ? 'Free FITO box, nothing to pay' : pre ? `${money(prePay)} for ${pp.boxes} boxes` : `${money(first)} · about ${n*SERV} bowls`;
     db.textContent = n>=MIN ? 'Book' : 'See box';
   }
   const ff=document.getElementById('founderFlag'); if(ff) ff.hidden = mode!=='sub';
@@ -403,9 +405,12 @@ function syncBox(){
   const pct=mode==='sub'?discountFor(n):0, del=delFor(mode), total=n*PRICE*(1-pct)+tt+del;
   const pl=mode==='sub'?plan:'go', pp=PLANS[pl];
   const full=round2(total*pp.boxes), prepaid=pp.boxes?round2(full-round2(full*pp.extra)):0;
-  const freeBox=!!fitr&&!codeFits(fitr,{mode,packs:n,tops})&&fitr.id==='box';
-  const next={mode,chosen:modeChosen,plan:pl,items:{...qty},tops:{...tops},packs:n,del,total:freeBox?0:total,pct,freq,slot,first:DAYS[firstIdx].toISOString(),prepaid,
-    code:fitr?{...fitr}:null,free:freeBox?round2(total):0};
+  const cFit=!!fitr&&!codeFits(fitr,{mode,plan:pl,packs:n,tops});
+  const freeBox=cFit&&fitr.id==='box';
+  // Update 57: with 25% off, total is this first box, later the usual box price, full the price without the code.
+  const pctOn=cFit&&fitr.id==='pct', off=pctOn?codeOff(fitr,n*PRICE+tt):0;
+  const next={mode,chosen:modeChosen,plan:pl,items:{...qty},tops:{...tops},packs:n,del,total:freeBox?0:pctOn?round2(n*PRICE+tt-off+del):total,pct:pctOn?0:pct,freq,slot,first:DAYS[firstIdx].toISOString(),prepaid,
+    code:fitr?{...fitr}:null,free:freeBox?round2(total):0,off,later:pctOn&&mode==='sub'?round2(total):0,full:pctOn?round2(total):0};
   if(box&&box.reserved&&JSON.stringify({...box,reserved:undefined})===JSON.stringify(next)) next.reserved=true;
   box=next; saveBox(); updateCart();
 }
@@ -422,12 +427,14 @@ function renderCode(why){
   if(!on) return;
   if(!fitr){ on.hidden=true; tog.hidden=false; return; }
   tog.hidden=true; form.hidden=true; on.hidden=false;
-  const ready=why!=='fit', what=fitr.id==='box'?'Free FITO box':fitr.id==='sub'?'2 free packs':'1 free pack';
+  const ready=why!=='fit', what=fitr.id==='box'?'Free FITO box':fitr.id==='sub'?'2 free packs':fitr.id==='pct'?'25% off':'1 free pack';
   document.getElementById('codeOnCode').textContent=fitr.code;
   const st=document.getElementById('codeState');
   st.innerHTML=ready?`<span class="code-box__tick" aria-hidden="true">✓</span> ${what} applied`:`${what} · not applied yet`;
   on.classList.toggle('is-ready',ready);
-  if(!ready) showCodeMsg(codeHint(fitr,{mode,packs:Object.values(qty).reduce((a,b)=>a+b,0),tops}),false);
+  const nn=Object.values(qty).reduce((a,b)=>a+b,0), goods=nn*PRICE+TOPPINGS.reduce((a,t)=>a+tops[t.id]*t.price,0);
+  if(!ready) showCodeMsg(codeHint(fitr,{mode,plan,packs:nn,tops}),false);
+  else if(fitr.id==='pct') showCodeMsg(mode==='sub'?`${money(codeOff(fitr,goods))} off your first box. It replaces the subscriber saving and the early subscriber's extra pack on that box.`:`${money(codeOff(fitr,goods))} off your box.`,true);
   else showCodeMsg(fitr.id==='box'?'Delivery included. Nothing to pay.':mode==='sub'?'Our pick of flavour. It replaces the early subscriber\'s extra pack.':'Our pick of flavour.',true);
 }
 (function(){
@@ -445,6 +452,8 @@ function renderCode(why){
       // Update 55: the code only works with one kind of box, so the builder switches to it.
       if(r.id==='box'&&(mode!=='one'||!modeChosen)) document.getElementById('tOne').click();
       else if(r.id==='sub'&&(mode!=='sub'||!modeChosen)) document.getElementById('tSub').click();
+      // Update 57: 25% off isn't for prepaid plans, so a Soupscription goes to Pay as you go.
+      if(r.id==='pct'&&mode==='sub'&&plan!=='go'){ plan='go'; setSeg(); }
       render();
     });
   };

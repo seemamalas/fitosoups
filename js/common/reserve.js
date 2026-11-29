@@ -102,6 +102,7 @@ function boxFields(b){
     f.prepaid_boxes=pre?pp.boxes:0; f.prepaid_total_aed=pre?b.prepaid:0; }
   f.first_delivery=fmtLong(new Date(b.first)); f.first_delivery_iso=isoDay(new Date(b.first)); f.time_slot=b.slot||'';
   if(codeOn(b)) f.fitr_code=b.code.code;   // update 54: the sheet checks it again and saves the reward
+  if(codeOn(b)&&b.code.id==='pct'&&b.later) f.later_box_aed=b.later;   // update 57: the usual price from box 2
   return f;
 }
 
@@ -118,7 +119,7 @@ function showReserveForm(skipCheck){
   body.innerHTML=`<form class="reserve-form" id="reserveForm">
     <div>
       <p class="reserve-form__title">Reserve your ${sub?'soupscription':'box'}</p>
-      <p class="reserve-form__box">${codeIsFreeBox(box)?`Free FITO box · ${box.packs} packs · AED 0`:pre?`${box.packs} packs a box · ${pp.boxes} boxes, ${money(box.prepaid)} up front`:`${box.packs} packs · ${money(box.total)}${sub?' every 4 weeks':''}`} · ${sub?'first box':'delivered'} ${fmtLong(new Date(box.first))}, ${box.slot}</p>
+      <p class="reserve-form__box">${codeIsFreeBox(box)?`Free FITO box · ${box.packs} packs · AED 0`:pre?`${box.packs} packs a box · ${pp.boxes} boxes, ${money(box.prepaid)} up front`:box.later&&codeOn(box)?`${box.packs} packs · ${money(box.total)} first box, then ${money(box.later)} every 4 weeks`:`${box.packs} packs · ${money(box.total)}${sub?' every 4 weeks':''}`} · ${sub?'first box':'delivered'} ${fmtLong(new Date(box.first))}, ${box.slot}</p>
       ${codeOn(box)?`<p class="reserve-form__code">FitR code <b>${escHtml(box.code.code)}</b>: ${escHtml(box.code.id==='box'?'nothing to pay, delivery included':box.code.text)}</p>`:''}
     </div>
     <p class="reserve-form__code-msg" id="rCodeMsg" role="alert" hidden></p>
@@ -162,7 +163,7 @@ function showReserveForm(skipCheck){
     const pay=inDubai&&PAY_URL&&due>0?{amount:payMoney(due),what:pre?`for all ${pp.boxes} boxes`:sub?'for your first box':'for your box',ref:bookingRef,link:payLinkFor(email,bookingRef,due)}:null;
     const fields={source:'Box builder',booking_ref:bookingRef,name,phone:form.rPhone.value.trim(),email,
       lives_in:inDubai?'Dubai':'Outside Dubai',area:area==='other'?'Other Dubai area':area==='outside'?'':area,address:form.rAddress.value.trim(),...boxFields(box)};
-    if(!inDubai&&fields.fitr_code){ delete fields.fitr_code; if(box.free) fields.price_per_box_aed=box.free; }
+    if(!inDubai&&fields.fitr_code){ delete fields.fitr_code; delete fields.later_box_aed; if(box.free) fields.price_per_box_aed=box.free; if(box.full) fields.price_per_box_aed=box.full; }
     // No waiting: the payment page opens straight away in a new tab (it has to open inside the click,
     // or the browser blocks it), and the booking is saved to the sheet in the background on this page.
     let opened=null;
