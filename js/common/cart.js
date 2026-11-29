@@ -40,7 +40,8 @@ function fitoReportPaid(report){
   const send=n=>askSheet({action:'paid',ref:report.ref||'',session:report.session||''})
     .then(()=>{ try{localStorage.removeItem(KEY);}catch(_){} })
     .catch(()=>{ if(n<waits.length) setTimeout(()=>send(n+1),waits[n]); });
-  send(0);
+  // Update 58: a booking still on its way to the sheet goes first, so the payment finds it (waits 15 seconds at most).
+  Promise.race([window.fitoPendingSave||Promise.resolve(),new Promise(r=>setTimeout(r,15000))]).then(()=>send(0));
 }
 (()=>{try{const q=new URLSearchParams(location.search); if(!q.has('paid')){ fitoReportPaid(null); return; }
   updateReservation({paid:true,paidAt:Date.now()});

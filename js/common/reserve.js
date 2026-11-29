@@ -61,7 +61,8 @@ function sendReservation(fields){
   // so the reservation is sent blind, then the sheet is asked how it went.
   if(/script\.google\.com/.test(WAITLIST_URL)){
     const ask=()=>askSheet({action:'status',rid},7000).then(r=>(r&&r.status)||'unknown').catch(()=>'unknown');
-    return fetch(WAITLIST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...data,rid})})
+    // Update 58: keepalive, so the booking still reaches the sheet if this page is closed or replaced straight after.
+    return fetch(WAITLIST_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...data,rid})})
       .then(ask)
       .then(st=>st==='unknown'?new Promise(r=>setTimeout(r,1500)).then(ask):st)
       .then(st=>{ if(st==='error'||st==='busy') throw new Error(st); return {preview:false,status:st}; });
@@ -164,6 +165,15 @@ function showReserveForm(skipCheck){
     const fields={source:'Box builder',booking_ref:bookingRef,name,phone:form.rPhone.value.trim(),email,
       lives_in:inDubai?'Dubai':'Outside Dubai',area:area==='other'?'Other Dubai area':area==='outside'?'':area,address:form.rAddress.value.trim(),...boxFields(box)};
     if(!inDubai&&fields.fitr_code){ delete fields.fitr_code; delete fields.later_box_aed; if(box.free) fields.price_per_box_aed=box.free; if(box.full) fields.price_per_box_aed=box.full; }
+    // Update 58: a copy of the booking stays on this phone until the sheet confirms it (any visit to the site sends
+    // it again until then), and the booking is sent BEFORE the payment page opens, so a payment page that replaces
+    // this one (in Instagram's or WhatsApp's browser, say) can't stop it. The sheet never makes two rows of one booking.
+    try{localStorage.setItem('fito_unsaved',JSON.stringify({...fields,saved_late:true,pending_at:Date.now()}));}catch(_){}
+    const settled=s=>/^(booked|full|unavailable|code_)/.test(String(s||''));
+    const clearPending=()=>{try{const u=JSON.parse(localStorage.getItem('fito_unsaved')||'null'); if(u&&u.booking_ref===fields.booking_ref) localStorage.removeItem('fito_unsaved');}catch(_){}};
+    // Save it, trying again a few times if Google is slow or busy.
+    const attempt=n=>sendReservation(fields).catch(err=>{ if(n>=3) throw err; return new Promise(r=>setTimeout(r,[2000,5000,9000][n])).then(()=>attempt(n+1)); });
+    const sending=withCode?null:attempt(0);
     // No waiting: the payment page opens straight away in a new tab (it has to open inside the click,
     // or the browser blocks it), and the booking is saved to the sheet in the background on this page.
     let opened=null;
@@ -182,12 +192,11 @@ function showReserveForm(skipCheck){
       box=null; saveBox(); document.getElementById('cartN').textContent=0;
       document.dispatchEvent(new CustomEvent('fito:box-emptied'));
     };
-    // Save it, trying again a few times if Google is slow or busy.
-    const attempt=n=>sendReservation(fields).catch(err=>{ if(n>=3) throw err; return new Promise(r=>setTimeout(r,[2000,5000,9000][n])).then(()=>attempt(n+1)); });
     if(withCode){
       // Update 54: wait for the sheet. It checks the code for good (once only, new customers, in date).
       btn.textContent='Booking…'; const wait=form.querySelector('#rWait'); if(wait) wait.hidden=false;
       attempt(0).then(res=>{
+        if(settled(res.status)) clearPending();
         if(String(res.status).indexOf('code_')===0){
           // Turned down: nothing was saved. Take the code off, keep what they typed, and say why.
           const c=booked.code; typed=keptTyped; box.code=null; saveBox();
@@ -205,7 +214,8 @@ function showReserveForm(skipCheck){
       return;
     }
     done();
-    attempt(0).then(res=>{
+    sending.then(res=>{
+      if(settled(res.status)) clearPending();
       if(res.status==='full'||res.status==='unavailable'){
         // Someone took the last place a moment earlier (rare): give the box back and let them pick another time.
         try{localStorage.removeItem('fito_reserved');}catch(_){}
@@ -213,7 +223,7 @@ function showReserveForm(skipCheck){
         showSlotFull(res.status,true);
       }
     }).catch(()=>{
-      try{localStorage.setItem('fito_unsaved',JSON.stringify({...fields,saved_late:true}));}catch(_){}
+      // The copy kept on this phone is sent again on their next visit (update 58).
       toast("We couldn't save your booking just now. Please message us on WhatsApp and we'll sort it.");
     });
   };
@@ -237,6 +247,10 @@ function showSlotFull(why,afterSubmit){
   const mine=body.querySelector('#alreadyMine'); if(mine) mine.onclick=()=>showReserveForm(true);
 }
 
-/* A booking that couldn't be saved last time (Google was down): try again quietly on the next visit. */
-(()=>{try{const u=JSON.parse(localStorage.getItem('fito_unsaved')||'null'); if(!u||!ON_LIVE_SITE) return;
-  sendReservation(u).then(()=>localStorage.removeItem('fito_unsaved')).catch(()=>{});}catch(_){}})();
+/* A booking the sheet hasn't confirmed yet: sent again quietly on every visit until it has (for 14 days).
+   Update 58: kept until the sheet gives a clear answer, and the "paid" report waits for it (cart.js). */
+window.fitoPendingSave=(()=>{try{const u=JSON.parse(localStorage.getItem('fito_unsaved')||'null'); if(!u||!ON_LIVE_SITE) return Promise.resolve();
+  if(u.pending_at&&Date.now()-u.pending_at>14*864e5){ localStorage.removeItem('fito_unsaved'); return Promise.resolve(); }
+  const {pending_at,...send}=u;
+  return sendReservation(send).then(r=>{ if(/^(booked|full|unavailable|code_)/.test(String(r&&r.status||''))){ try{const now=JSON.parse(localStorage.getItem('fito_unsaved')||'null'); if(now&&now.booking_ref===u.booking_ref) localStorage.removeItem('fito_unsaved');}catch(_){} } }).catch(()=>{});
+}catch(_){return Promise.resolve();}})();
