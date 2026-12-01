@@ -17,7 +17,8 @@ const SLOT_TIMES=['10:00 to 13:00','14:00 to 17:00','19:00 to 21:00'];
 const DAY_SLOTS={6:['10:00 to 13:00'],0:['10:00 to 13:00'],1:['19:00 to 21:00'],
   3:['10:00 to 13:00','14:00 to 17:00','19:00 to 21:00'],4:['10:00 to 13:00','14:00 to 17:00','19:00 to 21:00']};
 // Closed: no deliveries 26 December 2026 to 6 January 2027 (Seema's holiday; Thursday 7 January is the first day back). Those days can't be picked.
-const CLOSED=[[new Date(2026,11,26),new Date(2027,0,6)]];
+// Update 59: also Saturday 16 and Sunday 17 January 2027 (Seema's stand at The Farmers Market). The sheet has the same list.
+const CLOSED=[[new Date(2026,11,26),new Date(2027,0,6)],[new Date(2027,0,16),new Date(2027,0,17)]];
 const isClosedDay=d=>CLOSED.some(([a,b])=>d>=a&&d<=b);
 const LAUNCH_DAY=new Date(2026,10,7), LEAD_DAYS=7, BOOK_AHEAD_DAYS=28;
 // The days a booking takes a place in its slot: a soupscription comes back every 4 weeks,
