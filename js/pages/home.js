@@ -263,14 +263,20 @@ document.getElementById('picker').addEventListener('click',e=>{
   if(p||m) render();
 });
 // Packs left from the sheet: shows "Only N left" (or sold out) and keeps the box within it.
+// Update 60: pre-order. When the sheet sends a ready day (pompomFrom: 'yyyy-mm-dd'), the packs come from a cook
+// that isn't popped out yet: it says "Pre-order, ready Thu 17 Dec". Bookings are always a week ahead, so every
+// delivery day anyone can pick is on or after that day.
+const readyDay=iso=>{const x=String(iso||'').split('-');if(x.length!==3)return '';const d=new Date(+x[0],+x[1]-1,+x[2]);
+  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');};
 function applyStock(st){
   FLAVOURS.filter(f=>f.stock&&f.avail).forEach(f=>{
     const n=Number(st[f.id]); if(!Number.isFinite(n)) return;
     stockLeft[f.id]=Math.max(0,Math.floor(n));
     if(qty[f.id]>stockLeft[f.id]) qty[f.id]=stockLeft[f.id];
     const note=document.getElementById('s-'+f.id), tag=document.getElementById('tag-'+f.id), left=stockLeft[f.id];
-    if(note) note.textContent=left>0?`Only ${left} left`:'Sold out for now, more soon';
-    if(tag) tag.textContent=left>0?`${f.tag} · only ${left} left`:'Sold out for now';
+    const pre=left>0?readyDay(st[f.id+'From']):'';
+    if(note) note.textContent=pre?`Pre-order, ready ${pre}`:left>0?`Only ${left} left`:'Sold out for now, more soon';
+    if(tag) tag.textContent=pre?`${f.tag} · pre-order, ready ${pre}`:left>0?`${f.tag} · only ${left} left`:'Sold out for now';
   });
   render();
 }
