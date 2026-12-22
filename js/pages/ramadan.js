@@ -65,7 +65,7 @@ function rOrderFields(p){
   // later drops come from ramadan_drops. The whole order's money is on this row.
   FLAVOURS.filter(x=>x.avail).forEach(x=>{f[x.name]=p.drops[0].items[x.id]||0;});
   TOPPINGS.forEach(t=>{f[t.name]=0;});
-  f.price_per_box_aed=p.price; f.prepaid_boxes=p.drops.length; f.prepaid_total_aed=p.price;
+  f.price_per_box_aed=p.price; f.prepaid_boxes=p.drops.length>1?p.drops.length:0; f.prepaid_total_aed=p.drops.length>1?p.price:0;
   f.first_delivery=fmtLong(p.drops[0].date); f.first_delivery_iso=isoDay(p.drops[0].date); f.time_slot=R_SLOT;
   // For the sheet script: one entry per drop, so it can add a box row for each drop after the first.
   f.ramadan_drops=JSON.stringify(p.drops.map(x=>({date:isoDay(x.date),packs:x.packs,...Object.fromEntries(Object.entries(x.items).map(([id,n])=>[nameOf(id),n]))})));
