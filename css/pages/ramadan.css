@@ -9,9 +9,9 @@
 .ram__lede{color:var(--tint2);max-width:44ch;font-size:1.06rem}
 .ram__price{font-family:var(--disp);font-size:2rem;margin:20px 0 2px}
 .ram__price{line-height:1.25}
-.ram__price small{display:inline-block;font-family:var(--ui);font-size:.95rem;color:var(--soft);margin-left:8px}
+.ram__price small{display:inline-block;font-family:var(--ui);font-size:.95rem;color:#cdbfa6;margin-left:8px}
 .ram__points{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.ram__points li{border:1px solid var(--ink2);border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--tint)}
+.ram__points li{border:1px solid #8a7a66;border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--tint)}
 .ram__give{margin-top:22px;font-size:.92rem;color:var(--tint2);max-width:44ch}
 .ram__give b{color:var(--gold);font-weight:600}
 .ram__card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px}
