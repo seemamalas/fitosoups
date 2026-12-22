@@ -7,7 +7,8 @@
    booking with its own booking_ref, then the customer pays the whole order once on the Stripe page.
    The sheet script must know about Ramadan orders (Code.gs update 69) before RAMADAN_OPEN is set to true. */
 {
-const RAMADAN_OPEN=false;                 // true only after the sheet script has the Ramadan step
+const RAMADAN_OPEN=false;                 // true opens orders now (only after the sheet script has the Ramadan step)
+const R_OPENS=new Date('2027-01-07T00:00:00+04:00');   // orders open by themselves at midnight Dubai time, 7 Jan
 /* Charity: off for launch. Dubai needs IACAD's written approval before donations are raised or announced,
    so every charity line (elements marked data-charity) stays hidden until there is a permit and a named charity.
    To switch it on: set RAMADAN_CHARITY to true and put the charity's name in RAMADAN_CHARITY_NAME
@@ -70,7 +71,7 @@ function rPlan(){
 const dropText=x=>`${fmt(x.date)}: ${Object.entries(x.items).map(([id,n])=>`${n} ${nameOf(id)}`).join(', ')}`;
 
 const days=rFirstDays();
-const live=RAMADAN_OPEN||!ON_LIVE_SITE;
+const live=RAMADAN_OPEN||Date.now()>=+R_OPENS||!ON_LIVE_SITE;
 if(days.length) S.start=+days[0];
 
 function rQuiz(){
@@ -115,7 +116,7 @@ function rPick(){
       +`<p class="ram__save">You save ${money(p.packs*PRICE-p.price)} on our usual ${money(PRICE)} a pack, and delivery is free.</p>`
       +`<div class="ram__charity" data-charity${RAMADAN_CHARITY?'':' hidden'}>Your order gives <b>${money(p.price*R_CHARITY)}</b> to charity</div>`;
   }
-  h+=`<button type="button" class="site-btn" id="ramGo"${n&&live?'':' disabled'}>${live?(n?'Reserve my bundles':'Add a bundle to start'):'Orders open soon'}</button>
+  h+=`<button type="button" class="site-btn" id="ramGo"${n&&live?'':' disabled'}>${live?(n?'Reserve my bundles':'Add a bundle to start'):'Orders open 7 January'}</button>
     <button type="button" class="ram__link" data-restart>${S.manual?'Help me work it out':'Start again'}</button>`;
   return h;
 }
