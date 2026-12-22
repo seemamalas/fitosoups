@@ -82,7 +82,8 @@ function rPick(){
   let h='';
   if(!S.manual){const r=rSuggest(), packsWk=Math.ceil(S.ppl*R_NIGHTS[S.who]*R_CUBES_EACH[S.size]/4);
     h+=`<div class="ram__res"><p class="ram__lab">Your Ramadan plan</p><div class="ram__big">${plural(r,'bundle')}</div>
-      <p class="ram__why">${plural(S.ppl,'person').replace('persons','people')}, ${S.who==='fast'?'every night':R_NIGHTS.love+' nights a week'}, ${S.size==='light'?'a bowl each':'a whole pack each'}: about ${packsWk} packs a week for ${R_WEEKS} weeks.${r>=R_WEEKLY_FROM&&S.space==='little'?' We can split it into weekly drop-offs so your freezer copes.':''}</p></div>
+      <p class="ram__why">${plural(S.ppl,'person').replace('persons','people')}, ${S.who==='fast'?'every night':R_NIGHTS.love+' nights a week'}, ${S.size==='light'?'a bowl each':'a whole pack each'}: about ${packsWk} packs a week for ${R_WEEKS} weeks.${r>=R_WEEKLY_FROM&&S.space==='little'?' We can split it into weekly drop-offs so your freezer copes.':''}</p>
+      <button type="button" class="ram__link" data-edit style="margin-top:6px">Change my answers</button></div>
       <p class="ram__lab" style="margin-top:26px">Pick your flavours</p>`;}
   else h+=`<p class="ram__lab">Choose your bundles</p>`;
   h+=FL.map((f,i)=>`<div class="ram__fl">${cube(f.c,46)}<div class="ram__nm">${nameArt(f)}<small>${f.sub}</small></div>
@@ -112,6 +113,7 @@ $('ramCard').addEventListener('click',e=>{
   else if(d.ppl) S.ppl=Math.max(1,Math.min(12,S.ppl+ +d.ppl));
   else if('next' in d) S.step++;
   else if('back' in d) S.step=Math.max(0,S.step-1);
+  else if('edit' in d) S.step=0;   // back to the questions, answers kept (they show as picked)
   else if('skip' in d){ S.manual=true; if(!nB()) S.q=rSpread(1); }
   else if('restart' in d) Object.assign(S,{step:0,who:null,size:null,space:null,manual:false,weekly:false,q:FL.map(()=>0)});
   else if(d.q!==undefined){ S.q[+d.q]=Math.max(0,Math.min(R_MAX_BUNDLES,S.q[+d.q]+ +d.d)); if(nB()>R_MAX_BUNDLES) S.q[+d.q]--; }
