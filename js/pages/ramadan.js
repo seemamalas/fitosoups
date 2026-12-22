@@ -53,8 +53,10 @@ function rDraw(){
 /* The order as flat fields for the sheet, in the same columns as a box (reserve.js boxFields). */
 function rOrderFields(p){
   const f={reservation:`Ramadan bundle, ${bundles.length} bundle${bundles.length>1?'s':''}, ${p.drops.length===1?'one drop':p.drops.length+' weekly drops'}`,
-    plan:p.drops.map(dropText).join(' | '),packs:p.packs};
-  FLAVOURS.filter(x=>x.avail).forEach(x=>{f[x.name]=p.total[x.id]||0;});
+    plan:p.drops.map(dropText).join(' | '),packs:p.drops[0].packs,order_packs:p.packs};
+  // Flavour columns hold the FIRST drop only, so the delivery lists and kitchen count stay right;
+  // later drops come from ramadan_drops. The whole order's money is on this row.
+  FLAVOURS.filter(x=>x.avail).forEach(x=>{f[x.name]=p.drops[0].items[x.id]||0;});
   TOPPINGS.forEach(t=>{f[t.name]=0;});
   f.price_per_box_aed=p.price; f.prepaid_boxes=p.drops.length; f.prepaid_total_aed=p.price;
   f.first_delivery=fmtLong(p.drops[0].date); f.first_delivery_iso=isoDay(p.drops[0].date); f.time_slot=R_SLOT;
