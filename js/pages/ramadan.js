@@ -20,7 +20,7 @@ const R_FROM=new Date(2027,0,25), R_TO=new Date(2027,2,9);   // first and last p
 const R_ORDER_BY=new Date(2027,1,27,23,59);                     // last day to order
 const R_DAYS=[0,1,2,3,4,5,6];                                   // every day
 /* The calculator. Packs a week = people x nights x cubes each / 4, over R_WEEKS weeks; a bundle is 32 cubes. */
-const R_NIGHTS={fast:7,love:3}, R_CUBES_EACH={light:2,hearty:4}, R_WEEKS=4, R_PEOPLE=4;
+const R_NIGHTS={fast:7,love:5}, R_CUBES_EACH={light:2,hearty:4}, R_WEEKS=4, R_PEOPLE=4;
 
 const FL=FLAVOURS.filter(f=>f.avail);
 const nameOf=id=>FLAVOURS.find(f=>f.id===id).name;
@@ -77,7 +77,7 @@ function rQuiz(){
   const C=FL.map(f=>f.c), opt=(k,v,c,s,t,sub)=>`<button type="button" class="ram__opt${S[k]===v?' on':''}" data-set="${k}" data-v="${v}">${cube(c,s)}${t}<small>${sub}</small></button>`;
   let h=`<div class="ram__dots">${[0,1,2,3].map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>`;
   if(S.step===0) h+=`<p class="ram__q">Are you fasting?</p><p class="ram__qs">So we know how often you'll want soup.</p>
-    <div class="ram__opts">${opt('who','fast',C[0],64,'Yes, fasting','soup most nights at iftar')}${opt('who','love',C[1%C.length],64,'I just love soup','a few nights a week')}</div>`;
+    <div class="ram__opts">${opt('who','fast',C[0],64,'Yes, fasting','soup most nights at iftar')}${opt('who','love',C[1%C.length],64,'I just love soup','5 nights a week')}</div>`;
   if(S.step===1) h+=`<p class="ram__q">How many people are having soup?</p>
     <div class="ram__faces" aria-hidden="true">${Array.from({length:S.ppl},(_,i)=>cube(C[i%C.length],40)).join('')}</div>
     <div class="ram__ppl"><button type="button" data-ppl="-1" aria-label="Fewer people">−</button><b>${S.ppl}</b><button type="button" data-ppl="1" aria-label="More people">+</button></div>
