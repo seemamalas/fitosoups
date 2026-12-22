@@ -43,13 +43,17 @@ function rSuggest(){return Math.max(1,Math.min(R_MAX_BUNDLES,Math.ceil(S.ppl*R_N
 /* The plan in bowls: bowls a night (one per person), a week, and all of Ramadan, plus the price of one bowl.
    A bowl is 2 cubes ("a bowl to start") or a whole pack of 4 ("soup is the meal"). */
 function rBowls(r){
-  const cubes=R_CUBES_EACH[S.size], all=Math.floor(r*32/cubes), nights=Math.floor(all/S.ppl);
+  const n=nB(), cubes=R_CUBES_EACH[S.size], all=Math.floor(n*32/cubes), nights=Math.floor(all/S.ppl);
   const icons=Array.from({length:Math.min(S.ppl,8)},(_,i)=>bowl(FL[i%FL.length].c,cubes>2?34:28)).join('')+(S.ppl>8?'<b>+'+(S.ppl-8)+'</b>':'');
+  const diff=n-r, you=S.ppl===1?'you':S.ppl===2?'both of you':'all '+S.ppl+' of you';
   return `<div class="ram__bowls"><div class="ram__bi">${icons}</div>
-    <p class="ram__bn"><strong>${all} bowls</strong> · soup for ${S.ppl===1?'you':S.ppl===2?'both of you':'all '+S.ppl+' of you'} on ${nights} nights</p>
-    <p class="ram__per">It keeps in the freezer, so have it whenever you like. About ${money(Math.round(R_PRICE*r/all))} a ${cubes>2?'big bowl':'bowl'}.</p></div>`;
+    ${n?`<p class="ram__bn">${diff?`<span class="ram__chg">Your order: ${plural(n,'bundle')} (${Math.abs(diff)} ${diff<0?'fewer':'more'} than we suggest)</span>`:''}<strong>${all} ${cubes>2?'big bowls':'bowls'}</strong> · soup for ${you} on ${plural(nights,'night')}</p>`:'<p class="ram__bn">Add a bundle to see how far it goes.</p>'}
+    <p class="ram__per">It keeps in the freezer, so have it whenever you like.</p></div>`;
 }
-function rSpread(n){const q=FL.map(()=>0);for(let i=0;i<n;i++)q[i%FL.length]++;return q;}
+/* Suggested flavours: B'addass leads (the most Ramadan flavour), then the others take turns. */
+const R_SUGGEST_ORDER=['addas','caramel','addas','green','pompom'];
+function rSpread(n){const q=FL.map(()=>0), seq=R_SUGGEST_ORDER.filter(id=>FL.some(f=>f.id===id));
+  for(let i=0;i<n;i++){const k=FL.findIndex(f=>f.id===seq[i%seq.length]); q[k>-1?k:i%FL.length]++;} return q;}
 /* The order split into drops. Whole bundles per drop; flavours take turns so each week varies. */
 function rPlan(){
   const n=nB(), weekly=S.weekly&&n>=R_WEEKLY_FROM, first=new Date(+S.start);
@@ -105,9 +109,10 @@ function rPick(){
     <div class="ram__block"><label class="ram__lab" for="ramStart">${weekly?'First drop-off':'Delivery day'}</label>
     <select id="ramStart">${days.map(d=>`<option value="${+d}"${+d===S.start?' selected':''}>${fmtLong(d)}</option>`).join('')}</select></div>`;
   if(p){
-    if(weekly) h+=`<ul class="ram__plan">${p.drops.map(x=>`<li><span>${fmt(x.date)}</span>${Object.keys(x.items).map(id=>cube(FLAVOURS.find(f=>f.id===id).c,24)).join('')}${Object.entries(x.items).map(([id,k])=>`${nameOf(id)}${k>R_PACKS?' x'+k/R_PACKS:''}`).join(' + ')}</li>`).join('')}</ul>`
+    if(weekly) h+=`<ul class="ram__plan">${p.drops.map(x=>`<li><span>${fmt(x.date)}</span><div class="ram__dz">${Object.entries(x.items).map(([id,k])=>`<i>${cube(FLAVOURS.find(f=>f.id===id).c,22)}${k} ${nameOf(id)}</i>`).join('')}</div><b>${x.packs} packs</b></li>`).join('')}</ul>`
       +(p.cut?`<p class="ram__note" style="margin-top:8px">Ramadan ends before more weeks fit, so this is ${plural(p.drops.length,'drop-off')}.</p>`:'');
     h+=`<div class="ram__tot"><span>${plural(n,'bundle')}, ${p.packs} packs</span><strong>${money(p.price)}</strong></div>`
+      +`<p class="ram__save">You save ${money(p.packs*PRICE-p.price)} on our usual ${money(PRICE)} a pack, and delivery is free.</p>`
       +`<div class="ram__charity" data-charity${RAMADAN_CHARITY?'':' hidden'}>Your order gives <b>${money(p.price*R_CHARITY)}</b> to charity</div>`;
   }
   h+=`<button type="button" class="site-btn" id="ramGo"${n&&live?'':' disabled'}>${live?(n?'Reserve my bundles':'Add a bundle to start'):'Orders open soon'}</button>

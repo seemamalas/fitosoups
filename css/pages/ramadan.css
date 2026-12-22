@@ -54,7 +54,7 @@
 .ram select{font:16px var(--ui);color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
 .ram__plan{list-style:none;padding:0;margin:14px 0 0}
 .ram__plan li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:.9rem;border-bottom:1px solid var(--rule)}
-.ram__plan li>span{width:118px;flex:none;color:var(--soft);font-size:.8rem}
+.ram__plan li>span{width:92px;flex:none;color:var(--soft);font-size:.8rem}
 .ram__plan li svg{flex:none}
 .ram__tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px}
 .ram__tot span{font-size:.9rem;color:var(--ink2)}
@@ -68,3 +68,8 @@
 .ram__bn{margin:10px 0 0;font-size:1rem;color:var(--ink2)}
 .ram__bn strong{color:var(--ink);font-weight:600}
 .ram__per{margin:6px auto 0;font-size:.88rem;color:var(--soft);max-width:40ch}
+.ram__chg{display:block;font-size:.85rem;color:var(--soft);margin-bottom:4px}
+.ram__dz{display:flex;flex-wrap:wrap;gap:4px 12px;flex:1;min-width:0}
+.ram__dz i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.ram__plan li>b{font-weight:500;white-space:nowrap;margin-left:auto}
+.ram__save{margin:6px 0 0;text-align:right;font-size:.86rem;color:var(--sage)}
