@@ -5,6 +5,12 @@
    The sheet script must know about Ramadan orders before RAMADAN_OPEN is set to true (see the notes for Seema). */
 {
 const RAMADAN_OPEN=false;                 // true only after the sheet script has the Ramadan step
+/* Charity: off for launch. Dubai needs IACAD's written approval before donations are raised or announced,
+   so every charity line (elements marked data-charity) stays hidden until there is a permit and a named charity.
+   To switch it on: set RAMADAN_CHARITY to true and put the charity's name in RAMADAN_CHARITY_NAME
+   ('' shows "a Dubai charity, named here once confirmed"). */
+let RAMADAN_CHARITY=false;
+const RAMADAN_CHARITY_NAME='';
 const R_PRICE=320, R_PACKS=8, R_CHARITY=.10, R_MAX_DROPS=4, R_MIN_PACKS_DROP=2;
 const R_SLOT='15:00 to 17:30';            // Ramadan deliveries, before iftar
 const R_FROM=new Date(2027,1,1), R_TO=new Date(2027,2,8);   // first and last possible drop (Eid about 10 March)
@@ -46,6 +52,7 @@ function rDraw(){
     +`<div class="box-summary__row"><span>${n} bundle${n>1?'s':''} × ${money(R_PRICE)}</span><span>${money(p.price)}</span></div>`;
   $('ramTotal').textContent=money(p.price);
   $('ramGive').textContent=money(p.price*R_CHARITY);
+  document.querySelectorAll('[data-charity]').forEach(e=>e.hidden=!RAMADAN_CHARITY);
   $('ramDrops').innerHTML=p.drops.map(x=>`<li>${escHtml(dropText(x))}</li>`).join('');
   if(weekly&&p.drops.length<+$('ramWeeks').value) $('ramDrops').innerHTML+=`<li>Ramadan ends before more weeks fit, so this is ${p.drops.length} drop${p.drops.length>1?'s':''}.</li>`;
 }
@@ -62,7 +69,7 @@ function rOrderFields(p){
   f.first_delivery=fmtLong(p.drops[0].date); f.first_delivery_iso=isoDay(p.drops[0].date); f.time_slot=R_SLOT;
   // For the sheet script: one entry per drop, so it can add a box row for each drop after the first.
   f.ramadan_drops=JSON.stringify(p.drops.map(x=>({date:isoDay(x.date),packs:x.packs,...Object.fromEntries(Object.entries(x.items).map(([id,n])=>[nameOf(id),n]))})));
-  f.charity_aed=Math.round(p.price*R_CHARITY*100)/100;
+  if(RAMADAN_CHARITY) f.charity_aed=Math.round(p.price*R_CHARITY*100)/100;
   return f;
 }
 
@@ -125,5 +132,8 @@ $('ramOnce').addEventListener('click',()=>{weekly=false;rDraw();});
 $('ramWeekly').addEventListener('click',()=>{weekly=true;rDraw();});
 $('ramStart').addEventListener('change',rDraw);$('ramWeeks').addEventListener('change',rDraw);
 $('ramGo').addEventListener('click',()=>{ if(days.length&&live) rShowForm(); });
-if(days.length) rDraw();
+if(RAMADAN_CHARITY_NAME){const g=document.querySelector('.ram__give'); if(g) g.innerHTML=`<b>10% of every bundle</b> goes to ${escHtml(RAMADAN_CHARITY_NAME)}.`;}
+// For the preview only: lets the page show both versions, with and without the charity line.
+window.fitoRamadanCharity=on=>{RAMADAN_CHARITY=!!on; if(days.length) rDraw(); else document.querySelectorAll('[data-charity]').forEach(e=>e.hidden=!on);};
+if(days.length) rDraw(); else document.querySelectorAll('[data-charity]').forEach(e=>e.hidden=!RAMADAN_CHARITY);
 }
