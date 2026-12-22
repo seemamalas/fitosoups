@@ -32,7 +32,7 @@
 .ram__link{display:block;margin:18px auto 0;background:none;border:none;color:var(--soft);text-decoration:underline;font-size:.88rem;padding:8px}
 .ram__nav .ram__link{margin:0;padding:10px 0}
 .ram__res{text-align:center}
-.ram__big{font-family:var(--brand);text-transform:uppercase;letter-spacing:.03em;font-size:3.4rem;line-height:1;margin:8px 0 6px;color:var(--logo-brown,var(--ink))}
+.ram__big{font-family:var(--brand);text-transform:uppercase;letter-spacing:.03em;font-size:clamp(2.2rem,10vw,3.4rem);line-height:1;margin:8px 0 6px;color:var(--logo-brown,var(--ink))}
 .ram__why{color:var(--ink2);font-size:.92rem;max-width:44ch;margin:8px auto 0}
 .ram__fl{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
 .ram__fl>svg{flex:none}
