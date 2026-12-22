@@ -185,41 +185,13 @@
 </div>
 
 <section class="home-section ram" id="ramadan">
-  <div class="site-wrap">
-    <div class="ram__grid">
-      <div>
-        <span class="ram__script">Ramadan</span>
-        <h2>The Ramadan bundle.</h2>
-        <p class="ram__lede">Eight packs of one flavour, 32 cubes. Order one bundle or several, and have them delivered all at once or one drop a week through Ramadan.</p>
-        <div class="ram__price">AED 320 <small>for 8 packs, AED 40 a pack</small></div>
-        <ul class="ram__points"><li>One flavour per bundle</li><li>As many bundles as you like</li><li>All at once, or weekly drops</li></ul>
-        <p class="ram__give" data-charity><b>10% of every bundle</b> goes to a Dubai charity, named here once confirmed.</p>
-      </div>
-      <div class="ram__card">
-        <h3>Your Ramadan order</h3>
-        <p class="box-summary__caption">Separate from soupscriptions. Book at least a week ahead.</p>
-        <span class="ram__label">Bundles</span>
-        <div id="ramList"></div>
-        <button type="button" class="ram__add" id="ramAdd">+ Add another bundle</button>
-        <span class="ram__label">Delivery</span>
-        <div class="box-builder__toggle" role="group" aria-label="Delivery">
-          <button type="button" id="ramOnce" aria-pressed="true">All at once</button>
-          <button type="button" id="ramWeekly" aria-pressed="false">One drop a week</button>
-        </div>
-        <div id="ramWeeksRow" hidden>
-          <label class="ram__label" for="ramWeeks">Over</label>
-          <select id="ramWeeks"><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4" selected>4 weeks</option></select>
-        </div>
-        <label class="ram__label" for="ramStart">First drop</label>
-        <select id="ramStart"></select>
-        <div class="ram__rows" id="ramRows"></div>
-        <div class="ram__total"><span>Total</span><span id="ramTotal">AED 320</span></div>
-        <div class="ram__charity" data-charity>Your order gives <b id="ramGive">AED 32</b> to charity</div>
-        <ul class="ram__drops" id="ramDrops"></ul>
-        <button type="button" class="site-btn" id="ramGo">Reserve my bundle</button>
-        <p class="site-smallprint">Ramadan deliveries 15:00 to 17:30, before iftar. Pay by card or Apple Pay when you book.</p>
-      </div>
-    </div>
+  <div class="site-wrap ram__in">
+    <h2>Ramadan bundle</h2>
+    <p class="ram__lede">Eight packs of one flavour, 14 to 16 servings. Not sure how many you need? We'll work it out with you.</p>
+    <p class="ram__price"><b>AED 320</b> a bundle</p>
+    <p class="ram__give" data-charity><b>10% of every bundle</b> goes to a Dubai charity, named here once confirmed.</p>
+    <div class="ram__card" id="ramCard" aria-live="polite"></div>
+    <p class="ram__small">Delivered any day, 10:00 to 14:00. Orders until 27 February. Pay by card or Apple Pay when you book.</p>
   </div>
 </section>
 

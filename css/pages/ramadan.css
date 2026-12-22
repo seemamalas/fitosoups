@@ -1,30 +1,64 @@
-/* ---------- Ramadan bundle (home page, 3 Jan to 1 Mar 2027) ----------
-   Its own section, separate from the box builder. Uses the shared tokens only. */
+/* ---------- Ramadan bundle (home page, orders until 27 Feb 2027, drop-offs 25 Jan to 9 Mar) ----------
+   Its own section, separate from the box builder. A short calculator suggests how many bundles,
+   then the visitor picks flavours and delivery. Uses the shared tokens only. */
 .ram{background:var(--ink);color:var(--paper)}
 .ram.home-section+.home-section,.home-section+.ram.home-section{border-top:none}
-.ram__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
-@media(max-width:900px){.ram__grid{grid-template-columns:minmax(0,1fr);gap:32px}}
-.ram__script{font-family:var(--script);font-size:2rem;color:var(--gold);display:block;margin-bottom:2px;line-height:1}
-.ram h2{color:var(--paper);margin-bottom:16px}
-.ram__lede{color:var(--tint2);max-width:44ch;font-size:1.06rem}
-.ram__price{font-family:var(--disp);font-size:2rem;margin:20px 0 2px}
-.ram__price{line-height:1.25}
-.ram__price small{display:inline-block;font-family:var(--ui);font-size:.95rem;color:#cdbfa6;margin-left:8px}
-.ram__points{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.ram__points li{border:1px solid #8a7a66;border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--tint)}
-.ram__give{margin-top:22px;font-size:.92rem;color:var(--tint2);max-width:44ch}
+.ram__in{text-align:center}
+.ram h2{color:var(--paper);font-size:clamp(2.4rem,5vw,3.6rem);margin:0 0 14px;letter-spacing:.04em}
+.ram__lede{max-width:46ch;margin:0 auto;color:#e4dacb;font-weight:300;font-size:1.08rem;line-height:1.6}
+.ram__price{margin:24px 0 0;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ram__price b{font-weight:500}
+.ram__give{margin:14px auto 0;font-size:.92rem;color:#e4dacb;max-width:44ch}
 .ram__give b{color:var(--gold);font-weight:600}
-.ram__card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px}
-.ram__card h3{margin-bottom:4px}
-.ram__label{font-weight:600;font-size:.92rem;margin:20px 0 8px;display:block}
-.ram__bundle{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.ram__bundle span{flex:none;width:72px;font-size:.88rem;color:var(--ink2)}
-.ram select{flex:1;font:16px var(--ui);color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
-.ram__x{flex:none;border:none;background:none;color:var(--soft);font-size:1.4rem;width:44px;height:44px;border-radius:10px}
-.ram__add{border:1.5px dashed var(--ink2);background:none;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:500;min-height:44px}
-.ram .box-builder__toggle{margin:0}
-.ram__rows{margin-top:22px;border-top:1px solid var(--rule)}
-.ram__total{display:flex;justify-content:space-between;font-family:var(--disp);font-size:1.4rem;padding:12px 0 4px}
-.ram__charity{background:var(--sage);color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:8px 0 14px}
-.ram__drops{list-style:none;padding:0;margin:0 0 16px;font-size:.88rem;color:var(--ink2)}
-.ram__card .site-btn{width:100%}
+.ram__small{margin:26px auto 0;font-size:.84rem;color:#bfb19c;max-width:60ch}
+.ram__card{background:var(--paper);color:var(--ink);border-radius:20px;max-width:620px;margin:36px auto 0;padding:34px 34px 30px;text-align:left}
+@media(max-width:600px){.ram__card{padding:24px 18px}}
+.ram__lab{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.ram__dots{display:flex;justify-content:center;gap:6px;margin:0 0 22px}
+.ram__dots i{width:28px;height:4px;border-radius:2px;background:#e2d6c4}.ram__dots i.on{background:var(--ink)}
+.ram__q{font-family:var(--brand);text-transform:uppercase;font-size:1.6rem;line-height:1.1;text-align:center;margin:0 0 6px;color:var(--ink)}
+.ram__qs{text-align:center;color:var(--ink2);font-size:.9rem;margin:0 0 20px}
+.ram__opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ram__opt{border:1px solid var(--rule);background:#fff;border-radius:16px;padding:18px 12px 16px;text-align:center;color:var(--ink);font-weight:500}
+.ram__opt:hover,.ram__opt:focus-visible{border-color:var(--ink)}
+.ram__opt.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
+.ram__opt svg{display:block;margin:0 auto 8px}
+.ram__opt small{display:block;font-weight:400;color:var(--ink2);font-size:.8rem;margin-top:4px}
+.ram__faces{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:44px;margin-bottom:8px}
+.ram__ppl{display:flex;justify-content:center;align-items:center;gap:18px;margin:8px 0 6px}
+.ram__ppl b{font-weight:300;font-size:3rem;min-width:60px;text-align:center}
+.ram__ppl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--rule);background:#fff;font-size:1.4rem;color:var(--ink)}
+.ram__nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.ram__link{display:block;margin:18px auto 0;background:none;border:none;color:var(--soft);text-decoration:underline;font-size:.88rem;padding:8px}
+.ram__nav .ram__link{margin:0;padding:10px 0}
+.ram__res{text-align:center}
+.ram__big{font-weight:300;font-size:3.6rem;line-height:1;margin:6px 0 4px}
+.ram__why{color:var(--ink2);font-size:.92rem;max-width:44ch;margin:8px auto 0}
+.ram__fl{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.ram__fl>svg{flex:none}
+.ram__nm{flex:1;min-width:0}
+.ram__nm .flavour-name-img{height:17px;display:block}
+.ram__nm .flavour-name-text{font-family:var(--brand);font-size:17px}
+.ram__nm small{display:block;color:var(--ink2);font-size:.82rem;margin-top:3px}
+.ram__st{display:flex;align-items:center;gap:6px}
+.ram__st button{width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--ink);font-size:1.1rem;line-height:1}
+.ram__st button:hover{border-color:var(--ink)}
+.ram__st b{min-width:22px;text-align:center;font-weight:500;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ram__block{margin-top:22px}
+.ram__seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff}
+.ram__seg button{border:none;background:none;padding:13px 10px;color:var(--ink);font-weight:500;font-size:.92rem}
+.ram__seg button+button{border-left:1px solid var(--rule)}
+.ram__seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ram__seg button small{display:block;font-weight:400;font-size:.76rem;opacity:.75;margin-top:2px}
+.ram__note{font-size:.88rem;color:var(--soft);margin:0}
+.ram select{font:16px var(--ui);color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.ram__plan{list-style:none;padding:0;margin:14px 0 0}
+.ram__plan li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:.9rem;border-bottom:1px solid var(--rule)}
+.ram__plan li>span{width:118px;flex:none;color:var(--soft);font-size:.8rem}
+.ram__plan li svg{flex:none}
+.ram__tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px}
+.ram__tot span{font-size:.9rem;color:var(--ink2)}
+.ram__tot strong{font-weight:400;font-size:1.7rem}
+.ram__charity{background:var(--sage);color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:12px 0 0}
+.ram__card .site-btn{width:100%;margin-top:16px}
+.ram__drops{list-style:none;padding:0;margin:8px 0 0;font-size:.88rem;color:var(--ink2)}
