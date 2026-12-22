@@ -1,0 +1,30 @@
+/* ---------- Ramadan bundle (home page, 3 Jan to 1 Mar 2027) ----------
+   Its own section, separate from the box builder. Uses the shared tokens only. */
+.ram{background:var(--ink);color:var(--paper)}
+.ram.home-section+.home-section,.home-section+.ram.home-section{border-top:none}
+.ram__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+@media(max-width:900px){.ram__grid{grid-template-columns:minmax(0,1fr);gap:32px}}
+.ram__script{font-family:var(--script);font-size:2rem;color:var(--gold);display:block;margin-bottom:2px;line-height:1}
+.ram h2{color:var(--paper);margin-bottom:16px}
+.ram__lede{color:var(--tint2);max-width:44ch;font-size:1.06rem}
+.ram__price{font-family:var(--disp);font-size:2rem;margin:20px 0 2px}
+.ram__price{line-height:1.25}
+.ram__price small{display:inline-block;font-family:var(--ui);font-size:.95rem;color:var(--soft);margin-left:8px}
+.ram__points{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.ram__points li{border:1px solid var(--ink2);border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--tint)}
+.ram__give{margin-top:22px;font-size:.92rem;color:var(--tint2);max-width:44ch}
+.ram__give b{color:var(--gold);font-weight:600}
+.ram__card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px}
+.ram__card h3{margin-bottom:4px}
+.ram__label{font-weight:600;font-size:.92rem;margin:20px 0 8px;display:block}
+.ram__bundle{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ram__bundle span{flex:none;width:72px;font-size:.88rem;color:var(--ink2)}
+.ram select{flex:1;font:16px var(--ui);color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.ram__x{flex:none;border:none;background:none;color:var(--soft);font-size:1.4rem;width:44px;height:44px;border-radius:10px}
+.ram__add{border:1.5px dashed var(--ink2);background:none;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:500;min-height:44px}
+.ram .box-builder__toggle{margin:0}
+.ram__rows{margin-top:22px;border-top:1px solid var(--rule)}
+.ram__total{display:flex;justify-content:space-between;font-family:var(--disp);font-size:1.4rem;padding:12px 0 4px}
+.ram__charity{background:var(--sage);color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:8px 0 14px}
+.ram__drops{list-style:none;padding:0;margin:0 0 16px;font-size:.88rem;color:var(--ink2)}
+.ram__card .site-btn{width:100%}
