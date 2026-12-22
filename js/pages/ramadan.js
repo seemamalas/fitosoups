@@ -65,7 +65,7 @@ function rQuiz(){
   let h=`<div class="ram__dots">${[0,1,2,3].map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>`;
   if(S.step===0) h+=`<p class="ram__q">Are you fasting?</p><p class="ram__qs">So we know how often you'll want soup.</p>
     <div class="ram__opts">${opt('who','fast',C[0],64,'Yes, fasting','soup most nights at iftar')}${opt('who','love',C[1%C.length],64,'I just love soup','a few nights a week')}</div>`;
-  if(S.step===1) h+=`<p class="ram__q">How many people?</p><p class="ram__qs">Everyone at the table.</p>
+  if(S.step===1) h+=`<p class="ram__q">How many people are having soup?</p>
     <div class="ram__faces" aria-hidden="true">${Array.from({length:S.ppl},(_,i)=>cube(C[i%C.length],40)).join('')}</div>
     <div class="ram__ppl"><button type="button" data-ppl="-1" aria-label="Fewer people">−</button><b>${S.ppl}</b><button type="button" data-ppl="1" aria-label="More people">+</button></div>
     <div class="ram__nav"><button type="button" class="ram__link" data-back>Back</button><button type="button" class="site-btn" data-next style="width:auto;margin:0">Next</button></div>`;

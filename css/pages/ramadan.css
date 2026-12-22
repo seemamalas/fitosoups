@@ -24,7 +24,7 @@
 .ram__opt.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
 .ram__opt svg{display:block;margin:0 auto 8px}
 .ram__opt small{display:block;font-weight:400;color:var(--ink2);font-size:.8rem;margin-top:4px}
-.ram__faces{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:44px;margin-bottom:8px}
+.ram__faces{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:44px;margin:18px 0 8px}
 .ram__ppl{display:flex;justify-content:center;align-items:center;gap:18px;margin:8px 0 6px}
 .ram__ppl b{font-weight:300;font-size:3rem;min-width:60px;text-align:center}
 .ram__ppl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--rule);background:#fff;font-size:1.4rem;color:var(--ink)}
