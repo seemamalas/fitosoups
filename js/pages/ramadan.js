@@ -43,13 +43,11 @@ function rSuggest(){return Math.max(1,Math.min(R_MAX_BUNDLES,Math.ceil(S.ppl*R_N
 /* The plan in bowls: bowls a night (one per person), a week, and all of Ramadan, plus the price of one bowl.
    A bowl is 2 cubes ("a bowl to start") or a whole pack of 4 ("soup is the meal"). */
 function rBowls(r){
-  const nights=R_NIGHTS[S.who], cubes=R_CUBES_EACH[S.size], wk=S.ppl*nights, all=Math.floor(r*32/cubes);
+  const cubes=R_CUBES_EACH[S.size], all=Math.floor(r*32/cubes), nights=Math.floor(all/S.ppl);
   const icons=Array.from({length:Math.min(S.ppl,8)},(_,i)=>bowl(FL[i%FL.length].c,cubes>2?34:28)).join('')+(S.ppl>8?'<b>+'+(S.ppl-8)+'</b>':'');
-  return `<div class="ram__bowls">
-    <div class="ram__brow"><span>${nights===7?'Every night':nights+' nights a week'}</span><div class="ram__bi">${icons}</div><strong>${plural(S.ppl,'bowl')}</strong></div>
-    <div class="ram__brow"><span>Every week</span><div></div><strong>${wk} bowls <small>${Math.ceil(wk*cubes/4)} packs</small></strong></div>
-    <div class="ram__brow"><span>All of Ramadan</span><div></div><strong>${all} bowls <small>${plural(r,'bundle')}</small></strong></div>
-    <p class="ram__per">About ${money(Math.round(R_PRICE*r/all))} a bowl${cubes>2?', a whole pack each':''}</p></div>`;
+  return `<div class="ram__bowls"><div class="ram__bi">${icons}</div>
+    <p class="ram__bn"><strong>${all} bowls</strong> · soup for ${S.ppl===1?'you':S.ppl===2?'both of you':'all '+S.ppl+' of you'} on ${nights} nights</p>
+    <p class="ram__per">It keeps in the freezer, so have it whenever you like. About ${money(Math.round(R_PRICE*r/all))} a ${cubes>2?'big bowl':'bowl'}.</p></div>`;
 }
 function rSpread(n){const q=FL.map(()=>0);for(let i=0;i<n;i++)q[i%FL.length]++;return q;}
 /* The order split into drops. Whole bundles per drop; flavours take turns so each week varies. */
@@ -92,7 +90,7 @@ function rPick(){
   const n=nB();
   let h='';
   if(!S.manual){const r=rSuggest(), packsWk=Math.ceil(S.ppl*R_NIGHTS[S.who]*R_CUBES_EACH[S.size]/4);
-    h+=`<div class="ram__res"><p class="ram__lab">Your Ramadan plan</p><div class="ram__big">${plural(r,'bundle')}</div>
+    h+=`<div class="ram__res"><p class="ram__lab">What we suggest</p><div class="ram__big">${plural(r,'bundle')}</div>
       ${rBowls(r)}${r>=R_WEEKLY_FROM&&S.space==='little'?'<p class="ram__why">We can split it into weekly drop-offs so your freezer copes.</p>':''}
       <button type="button" class="ram__link" data-edit style="margin-top:6px">Change my answers</button></div>
       <p class="ram__lab" style="margin-top:26px">Pick your flavours</p>`;}
